@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>视频加载测试</title>
+    <style>
+        body {
+            font-family: system-ui;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        video {
+            width: 100%;
+            max-width: 640px;
+            border: 2px solid #333;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            margin: 10px 5px;
+            cursor: pointer;
+        }
+        .info {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f0f0f0;
+            border-radius: 5px;
+        }
+        .error {
+            color: red;
+        }
+        .success {
+            color: green;
+        }
+    </style>
+</head>
+<body>
+    <h1>视频文件加载测试</h1>
+
+    <div>
+        <button id="selectBtn">选择视频文件</button>
+        <input type="file" id="fileInput" accept="video/*" style="display: none;">
+    </div>
+
+    <div class="info">
+        <p><strong>状态：</strong><span id="status">等待选择文件...</span></p>
+        <p><strong>文件名：</strong><span id="filename">-</span></p>
+        <p><strong>文件大小：</strong><span id="filesize">-</span></p>
+        <p><strong>文件类型：</strong><span id="filetype">-</span></p>
+        <p><strong>视频尺寸：</strong><span id="dimensions">-</span></p>
+        <p><strong>视频时长：</strong><span id="duration">-</span></p>
+    </div>
+
+    <video id="video" controls></video>
+
+    <script>
+        const selectBtn = document.getElementById('selectBtn');
+        const fileInput = document.getElementById('fileInput');
+        const video = document.getElementById('video');
+        const status = document.getElementById('status');
+        const filename = document.getElementById('filename');
+        const filesize = document.getElementById('filesize');
+        const filetype = document.getElementById('filetype');
+        const dimensions = document.getElementById('dimensions');
+        const duration = document.getElementById('duration');
+
+        let currentUrl = null;
+
+        selectBtn.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (!file) {
+                status.textContent = '未选择文件';
+                status.className = 'error';
+                return;
+            }
+
+            // 释放之前的 URL
+            if (currentUrl) {
+                URL.revokeObjectURL(currentUrl);
+            }
+
+            // 显示文件信息
+            filename.textContent = file.name;
+            filesize.textContent = (file.size / 1024 / 1024).toFixed(2) + ' MB';
+            filetype.textContent = file.type || '未知';
+
+            // 创建 URL 并加载视频
+            currentUrl = URL.createObjectURL(file);
+            video.src = currentUrl;
+
+            status.textContent = '正在加载视频...';
+            status.className = '';
+
+            video.addEventListener('loadedmetadata', () => {
+                dimensions.textContent = `${video.videoWidth} x ${video.videoHeight}`;
+                duration.textContent = video.duration.toFixed(2) + ' 秒';
+                status.textContent = '视频加载成功！';
+                status.className = 'success';
+            }, { once: true });
+
+            video.addEventListener('error', (e) => {
+                status.textContent = '视频加载失败：' + (video.error ? video.error.message : '未知错误');
+                status.className = 'error';
+                console.error('Video error:', e, video.error);
+            }, { once: true });
+        });
+    </script>
+</body>
+</html>

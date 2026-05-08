@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>C罗动作剪影互动 Demo</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+  </head>
+  <body>
+    <main id="stage" aria-label="C罗动作剪影互动程序">
+      <section id="score-panel">
+        <div class="score-shell">
+          <div class="panel-title">
+            <span>能力维度</span>
+            <strong id="rating-label">待开始</strong>
+          </div>
+          <div id="radar-chart"></div>
+          <div class="score-meta">
+            <div>
+              <span>综合匹配</span>
+              <strong id="score-value">--</strong>
+            </div>
+            <div>
+              <span>捕捉定格</span>
+              <strong id="capture-count">0/6</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="motion-panel">
+        <div class="ambient-grid"></div>
+        <div id="guide-layer" aria-hidden="true"></div>
+        <div id="finish-zone" aria-hidden="true"><span>终点</span></div>
+        <canvas id="live-canvas"></canvas>
+        <div id="snapshot-layer" aria-hidden="true"></div>
+
+        <div id="source-controls" class="source-controls" aria-label="输入源切换">
+          <button class="source-switch active" type="button" data-source="demo" aria-pressed="true">测试视频</button>
+          <button class="source-switch" type="button" data-source="hikrobot" aria-pressed="false">海康实时</button>
+          <button id="subject-debug-toggle" class="debug-switch" type="button" aria-pressed="false">主体评分</button>
+          <input type="file" id="video-file-input" accept="video/mp4,video/x-matroska,video/*" style="display: none;" />
+        </div>
+        <div id="subject-debug-panel" class="subject-debug-panel" aria-live="polite"></div>
+        <img id="finish-color-frame" class="finish-color-frame" alt="终点彩色帧" />
+
+        <div id="start-overlay" class="hud-overlay">
+          <div class="hud-copy">
+            <span>SIUUU MOTION MATCH</span>
+            <h1>跑跳经过动作区</h1>
+            <p id="overlay-description">系统会在 6 个 C 罗定格位置捕捉你的姿态，并生成双重曝光对比画面。</p>
+          </div>
+          <div class="overlay-actions">
+            <button id="start-button" type="button">开始体验</button>
+          </div>
+        </div>
+
+        <div id="status-bar">
+          <span id="model-status">模型加载中</span>
+          <span id="time-status">00:00</span>
+        </div>
+
+        <video
+          id="input-video"
+          src="/assets/测试片段A-1.mp4"
+          playsinline
+          preload="auto"
+          crossorigin="anonymous"
+        ></video>
+      </section>
+    </main>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
